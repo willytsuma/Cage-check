@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CageCheck — Cage Inspection System</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface2: #1c2128;
+  --border: #30363d;
+  --accent: #3fb950;
+  --accent2: #58a6ff;
+  --warn: #d29922;
+  --danger: #f85149;
+  --text: #e6edf3;
+  --muted: #7d8590;
+  --critical: #f85149;
+  --good: #3fb950;
+  --fair: #d29922;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  min-height: 100vh;
+}
+
+.app {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo-icon {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #1a4731, #3fb950);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.logo-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.logo-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.header-right {
+  text-align: right;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* Setup panel */
+.setup-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.panel-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.setup-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 9px 12px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  border-color: var(--accent);
+}
+
+/* Score banner */
+.score-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.score-circle {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.3s;
+}
+
+.score-number {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--accent);
+  line-height: 1;
+  transition: color 0.3s;
+}
+
+.score-label {
+  font-size: 9px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-top: 3px;
+}
+
+.score-details { flex: 1; }
+
+.score-rating {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 6px;
+  transition: color 0.3s;
+}
+
+.score-bar-bg {
+  background: var(--surface2);
+  border-radius: 4px;
+  height: 8px;
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+
+.score-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: var(--accent);
+  transition: width 0.5s ease, background 0.3s;
+  width: 0%;
+}
+
+.score-meta {
+  font-size: 12px;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.alert-count {
+  text-align: center;
+  padding: 0 20px;
+  border-left: 1px solid var(--border);
+}
+
+.alert-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 28px;
+  font-weight: 500;
+  color: var(--danger);
+}
+
+.alert-lbl {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* Section */
+.checklist-section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.section-head {
+  padding: 14px 20px;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.section-head-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-icon {
+  font-size: 16px;
+}
+
+.section-name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.section-score {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.section-body {
+  padding: 8px 0;
+}
+
+/* Checklist item */
+.check-item {
+  padding: 12px 20px;
+  border-bottom: 1px solid rgba(48,54,61,0.5);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.check-item:last-child { border-bottom: none; }
+
+.check-left { flex: 1; }
+
+.check-label {
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+
+.check-desc {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.check-critical {
+  display: inline-block;
+  font-size: 10px;
+  background: rgba(248,81,73,0.1);
+  color: var(--danger);
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: 6px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.check-right {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.rating-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: 'JetBrains Mono', monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rating-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+.rating-btn.selected-good { background: rgba(63,185,80,0.15); border-color: var(--good); color: var(--good); }
+.rating-btn.selected-fair { background: rgba(210,153,34,0.15); border-color: var(--fair); color: var(--fair); }
+.rating-btn.selected-poor { background: rgba(248,81,73,0.15); border-color: var(--danger); color: var(--danger); }
+.rating-btn.selected-na { background: rgba(125,133,144,0.1); border-color: var(--muted); color: var(--muted); }
+
+/* Notes */
+.notes-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  color: var(--text);
+  font-size: 12px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  outline: none;
+  margin-top: 6px;
+  resize: none;
+  height: 36px;
+  transition: border-color 0.2s, height 0.2s;
+}
+
+.notes-input:focus {
+  border-color: var(--accent2);
+  height: 60px;
+}
+
+/* Alert panel */
+.alerts-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--danger);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  display: none;
+}
+
+.alerts-panel.visible { display: block; }
+
+.alert-item {
+  display: flex;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(48,54,61,0.5);
+  font-size: 13px;
+  align-items: flex-start;
+}
+
+.alert-item:last-child { border-bottom: none; }
+
+/* Action buttons */
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.btn {
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: opacity 0.2s, transform 0.1s;
+  flex: 1;
+}
+
+.btn:hover { opacity: 0.85; }
+.btn:active { transform: scale(0.98); }
+
+.btn-primary { background: var(--accent); color: #0d1117; }
+.btn-secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.btn-danger { background: rgba(248,81,73,0.1); border: 1px solid var(--danger); color: var(--danger); }
+
+/* History */
+.history-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(48,54,61,0.5);
+  font-size: 13px;
+}
+
+.history-item:last-child { border-bottom: none; }
+
+.history-cage {
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--accent2);
+  font-size: 12px;
+}
+
+.history-score {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .setup-grid { grid-template-columns: 1fr; }
+  .score-banner { flex-direction: column; text-align: center; }
+  .alert-count { border-left: none; border-top: 1px solid var(--border); padding-top: 12px; }
+  .actions { flex-direction: column; }
+  .header { flex-direction: column; gap: 12px; text-align: center; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.app > * { animation: fadeUp 0.4s ease both; }
+.app > *:nth-child(1) { animation-delay: 0.05s; }
+.app > *:nth-child(2) { animation-delay: 0.1s; }
+.app > *:nth-child(3) { animation-delay: 0.15s; }
+.app > *:nth-child(4) { animation-delay: 0.2s; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo">
+      <div class="logo-icon">🔍</div>
+      <div>
+        <div class="logo-name">CageCheck</div>
+        <div class="logo-sub">Cage Inspection System v1.0</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div id="clock-date">—</div>
+      <div id="clock-time" style="font-size:14px;color:var(--text);margin-top:2px">—</div>
+    </div>
+  </div>
+
+  <!-- Setup -->
+  <div class="setup-panel">
+    <div class="panel-title">🛠 Inspection Details</div>
+    <div class="setup-grid">
+      <div class="form-group">
+        <label>Cage ID</label>
+        <select id="cage-id">
+          <option>C1</option><option>C2</option><option>C3</option>
+          <option>C4</option><option>C5</option><option>C6</option>
+          <option>C7</option><option>C8</option><option>C9</option><option>C10</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Inspector</label>
+        <input type="text" id="inspector" placeholder="e.g. Willy Tsuma" value="Willy Tsuma">
+      </div>
+      <div class="form-group">
+        <label>Inspection Type</label>
+        <select id="insp-type">
+          <option>Routine — Surface</option>
+          <option>Underwater — Dive</option>
+          <option>Post-Storm Check</option>
+          <option>Monthly Full Inspection</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Score Banner -->
+  <div class="score-banner">
+    <div class="score-circle" id="score-circle">
+      <div class="score-number" id="score-num">—</div>
+      <div class="score-label">/ 100</div>
+    </div>
+    <div class="score-details">
+      <div class="score-rating" id="score-rating">Not started</div>
+      <div class="score-bar-bg">
+        <div class="score-bar-fill" id="score-bar"></div>
+      </div>
+      <div class="score-meta" id="score-meta">Complete the checklist to generate a score</div>
+    </div>
+    <div class="alert-count">
+      <div class="alert-num" id="alert-num">0</div>
+      <div class="alert-lbl">Critical<br>Issues</div>
+    </div>
+  </div>
+
+  <!-- Alerts Panel -->
+  <div class="alerts-panel" id="alerts-panel">
+    <div class="panel-title" style="color:var(--danger)">🚨 Critical Issues Flagged</div>
+    <div id="alerts-list"></div>
+  </div>
+
+  <!-- Checklist Sections -->
+  <div id="checklist-container"></div>
+
+  <!-- Actions -->
+  <div class="actions">
+    <button class="btn btn-primary" onclick="saveInspection()">✓ Save Inspection</button>
+    <button class="btn btn-secondary" onclick="printReport()">🖨 Print Report</button>
+    <button class="btn btn-danger" onclick="resetForm()">↺ Reset</button>
+  </div>
+
+  <!-- History -->
+  <div class="history-panel">
+    <div class="panel-title">📋 Inspection History</div>
+    <div id="history-list"><div style="color:var(--muted);font-size:13px">No inspections saved yet.</div></div>
+  </div>
+
+</div>
+
+<script>
+// Clock
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock-date').textContent =
+    now.toLocaleDateString('en-KE', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+  document.getElementById('clock-time').textContent =
+    now.toLocaleTimeString('en-KE', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// Checklist data
+const sections = [
+  {
+    id: 'net',
+    icon: '🕸',
+    name: 'Net Condition',
+    items: [
+      { id:'n1', label:'Net integrity — no holes or tears', desc:'Inspect full net surface for damage', critical:true },
+      { id:'n2', label:'Mesh size uniformity', desc:'Check mesh is consistent, no warping or stretching', critical:false },
+      { id:'n3', label:'Net fouling (algae/biofouling)', desc:'Rate level of fouling on net panels', critical:false },
+      { id:'n4', label:'Net tension and shape', desc:'Cage should maintain its shape under water', critical:true },
+    ]
+  },
+  {
+    id: 'mooring',
+    icon: '⚓',
+    name: 'Mooring & Anchoring',
+    items: [
+      { id:'m1', label:'Anchor lines intact', desc:'All anchor ropes secure and untangled', critical:true },
+      { id:'m2', label:'Mooring buoys in position', desc:'Check buoys are correctly placed and inflated', critical:false },
+      { id:'m3', label:'Rope wear and abrasion', desc:'Inspect ropes for fraying or UV damage', critical:false },
+      { id:'m4', label:'Cage drift or position shift', desc:'Cage should be in its designated GPS position', critical:true },
+    ]
+  },
+  {
+    id: 'frame',
+    icon: '🏗',
+    name: 'Frame & Structure',
+    items: [
+      { id:'f1', label:'Collar/frame structural integrity', desc:'No cracks, bends or broken joints', critical:true },
+      { id:'f2', label:'Walkway condition', desc:'Walkway planks secure, no slipping hazard', critical:false },
+      { id:'f3', label:'Flotation collar buoyancy', desc:'Collar sits at correct waterline', critical:false },
+      { id:'f4', label:'Connecting hardware (bolts/clips)', desc:'All connections tight and corrosion-free', critical:false },
+    ]
+  },
+  {
+    id: 'feeding',
+    icon: '🐠',
+    name: 'Feeding System',
+    items: [
+      { id:'fd1', label:'Feed pipes/hoppers functional', desc:'Auto-feeder or manual system working correctly', critical:false },
+      { id:'fd2', label:'Feed distribution even', desc:'Feed reaching all areas of cage surface', critical:false },
+      { id:'fd3', label:'Uneaten feed accumulation', desc:'Excess feed at cage bottom indicates overfeeding', critical:false },
+    ]
+  },
+  {
+    id: 'fish',
+    icon: '🐟',
+    name: 'Fish Behaviour & Health',
+    items: [
+      { id:'fh1', label:'Fish surface behaviour normal', desc:'No gasping, flashing or lethargic fish visible', critical:true },
+      { id:'fh2', label:'Visible disease signs absent', desc:'No lesions, discolouration or abnormal swimming', critical:true },
+      { id:'fh3', label:'Stock density appears normal', desc:'Fish distribution even, no crowding at edges', critical:false },
+      { id:'fh4', label:'Mortality — dead fish count', desc:'Note any visible mortalities on surface', critical:true },
+    ]
+  },
+  {
+    id: 'water',
+    icon: '💧',
+    name: 'Water & Environment',
+    items: [
+      { id:'w1', label:'Water colour normal', desc:'No unusual discolouration or bloom visible', critical:false },
+      { id:'w2', label:'Visible algal bloom absent', desc:'Harmful algal blooms can deplete oxygen', critical:true },
+      { id:'w3', label:'Surface debris/litter cleared', desc:'Remove plastic, weed or waste from cage area', critical:false },
+    ]
+  }
+];
+
+// State
+const ratings = {};
+const notes = {};
+
+function buildChecklist() {
+  const container = document.getElementById('checklist-container');
+  container.innerHTML = sections.map(section => `
+    <div class="checklist-section" id="sec-${section.id}">
+      <div class="section-head" onclick="toggleSection('${section.id}')">
+        <div class="section-head-left">
+          <span class="section-icon">${section.icon}</span>
+          <span class="section-name">${section.name}</span>
+        </div>
+        <span class="section-score" id="sec-score-${section.id}">0/${section.items.length} rated</span>
+      </div>
+      <div class="section-body" id="body-${section.id}">
+        ${section.items.map(item => `
+          <div class="check-item" id="item-${item.id}">
+            <div class="check-left">
+              <div class="check-label">
+                ${item.label}
+                ${item.critical ? '<span class="check-critical">CRITICAL</span>' : ''}
+              </div>
+              <div class="check-desc">${item.desc}</div>
+              <textarea class="notes-input" id="note-${item.id}" placeholder="Add note..." onchange="saveNote('${item.id}', this.value)"></textarea>
+            </div>
+            <div class="check-right">
+              <button class="rating-btn" id="btn-${item.id}-good" onclick="rate('${item.id}','good','${item.label}',${item.critical})" title="Good">✓</button>
+              <button class="rating-btn" id="btn-${item.id}-fair" onclick="rate('${item.id}','fair','${item.label}',${item.critical})" title="Fair">~</button>
+              <button class="rating-btn" id="btn-${item.id}-poor" onclick="rate('${item.id}','poor','${item.label}',${item.critical})" title="Poor">✕</button>
+              <button class="rating-btn" id="btn-${item.id}-na" onclick="rate('${item.id}','na','${item.label}',${item.critical})" title="N/A">—</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleSection(id) {
+  const body = document.getElementById('body-' + id);
+  body.style.display = body.style.display === 'none' ? 'block' : 'none';
+}
+
+function saveNote(id, val) {
+  notes[id] = val;
+}
+
+function rate(id, rating, label, critical) {
+  ratings[id] = { rating, label, critical };
+
+  // Clear all buttons for this item
+  ['good','fair','poor','na'].forEach(r => {
+    const btn = document.getElementById(`btn-${id}-${r}`);
+    btn.className = 'rating-btn';
+  });
+
+  // Highlight selected
+  document.getElementById(`btn-${id}-${rating}`).className = `rating-btn selected-${rating}`;
+
+  updateScore();
+  updateSectionScores();
+  updateAlerts();
+}
+
+function updateScore() {
+  const allItems = sections.flatMap(s => s.items);
+  const rated = Object.keys(ratings).length;
+  const total = allItems.length;
+
+  if (rated === 0) {
+    document.getElementById('score-num').textContent = '—';
+    document.getElementById('score-rating').textContent = 'Not started';
+    document.getElementById('score-bar').style.width = '0%';
+    document.getElementById('score-meta').textContent = 'Complete the checklist to generate a score';
+    return;
+  }
+
+  // Score: good=3, fair=1, poor=0, na=2
+  const scoreMap = { good:3, fair:1, poor:0, na:2 };
+  const maxScore = rated * 3;
+  const earned = Object.values(ratings).reduce((sum, r) => sum + scoreMap[r.rating], 0);
+  const pct = Math.round((earned / maxScore) * 100);
+
+  document.getElementById('score-num').textContent = pct;
+  document.getElementById('score-bar').style.width = pct + '%';
+  document.getElementById('score-meta').textContent = `${rated} of ${total} items rated`;
+
+  let rating, color;
+  if (pct >= 85) { rating = '✅ Excellent Condition'; color = 'var(--good)'; }
+  else if (pct >= 70) { rating = '⚠ Good — Minor Attention'; color = 'var(--good)'; }
+  else if (pct >= 50) { rating = '⚠ Fair — Maintenance Required'; color = 'var(--fair)'; }
+  else { rating = '🚨 Poor — Immediate Action'; color = 'var(--danger)'; }
+
+  document.getElementById('score-rating').textContent = rating;
+  document.getElementById('score-rating').style.color = color;
+  document.getElementById('score-num').style.color = color;
+  document.getElementById('score-circle').style.borderColor = color;
+  document.getElementById('score-bar').style.background = color;
+}
+
+function updateSectionScores() {
+  sections.forEach(section => {
+    const rated = section.items.filter(i => ratings[i.id]).length;
+    document.getElementById(`sec-score-${section.id}`).textContent = `${rated}/${section.items.length} rated`;
+  });
+}
+
+function updateAlerts() {
+  const criticalIssues = Object.entries(ratings)
+    .filter(([id, r]) => r.rating === 'poor' && r.critical)
+    .map(([id, r]) => r.label);
+
+  document.getElementById('alert-num').textContent = criticalIssues.length;
+
+  const panel = document.getElementById('alerts-panel');
+  const list = document.getElementById('alerts-list');
+
+  if (criticalIssues.length > 0) {
+    panel.classList.add('visible');
+    list.innerHTML = criticalIssues.map(label => `
+      <div class="alert-item">
+        <span style="color:var(--danger);font-size:16px">⚠</span>
+        <span>${label} — rated POOR. Immediate attention required.</span>
+      </div>
+    `).join('');
+  } else {
+    panel.classList.remove('visible');
+  }
+}
+
+// Inspection history
+let history = [];
+
+function saveInspection() {
+  const cage = document.getElementById('cage-id').value;
+  const inspector = document.getElementById('inspector').value || 'Unknown';
+  const type = document.getElementById('insp-type').value;
+  const score = document.getElementById('score-num').textContent;
+  const rating = document.getElementById('score-rating').textContent;
+  const alerts = parseInt(document.getElementById('alert-num').textContent);
+  const now = new Date();
+  const time = now.toLocaleString('en-KE', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' });
+
+  if (score === '—') { alert('Please rate at least one item before saving.'); return; }
+
+  history.unshift({ cage, inspector, type, score, rating, alerts, time });
+  renderHistory();
+  alert(`Inspection for ${cage} saved successfully.`);
+}
+
+function renderHistory() {
+  const list = document.getElementById('history-list');
+  if (history.length === 0) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:13px">No inspections saved yet.</div>';
+    return;
+  }
+  list.innerHTML = history.map(h => `
+    <div class="history-item">
+      <div>
+        <span class="history-cage">${h.cage}</span>
+        <span style="color:var(--muted);font-size:12px;margin-left:10px">${h.type}</span>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px;font-family:'JetBrains Mono',monospace">${h.time} · ${h.inspector}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="history-score" style="color:${h.score>=85?'var(--good)':h.score>=50?'var(--fair)':'var(--danger)'}">${h.score}/100</div>
+        ${h.alerts > 0 ? `<div style="font-size:11px;color:var(--danger);margin-top:2px">${h.alerts} critical</div>` : '<div style="font-size:11px;color:var(--good);margin-top:2px">No alerts</div>'}
+      </div>
+    </div>
+  `).join('');
+}
+
+function printReport() {
+  const cage = document.getElementById('cage-id').value;
+  const inspector = document.getElementById('inspector').value;
+  const type = document.getElementById('insp-type').value;
+  const score = document.getElementById('score-num').textContent;
+  const rating = document.getElementById('score-rating').textContent;
+  const now = new Date().toLocaleString('en-KE');
+
+  const win = window.open('', '_blank');
+  win.document.write(`
+    <html><head><title>Cage Inspection Report — ${cage}</title>
+    <style>body{font-family:Arial,sans-serif;padding:32px;color:#111;max-width:700px;margin:0 auto}
+    h1{font-size:22px;margin-bottom:4px}h2{font-size:15px;margin:20px 0 8px;border-bottom:1px solid #ddd;padding-bottom:4px}
+    .meta{color:#666;font-size:13px;margin-bottom:20px}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f0f0f0;font-size:13px}
+    .good{color:#2da44e}.fair{color:#bf8700}.poor{color:#cf222e}.score-box{background:#f6f8fa;border:1px solid #d0d7de;border-radius:8px;padding:16px;margin-bottom:20px;text-align:center}
+    .score-big{font-size:48px;font-weight:700}.alert-box{background:#fff8f7;border:1px solid #ffccd0;border-radius:6px;padding:12px;margin-bottom:8px;font-size:13px}
+    @media print{button{display:none}}</style></head><body>
+    <h1>🔍 CageCheck — Inspection Report</h1>
+    <div class="meta">Cage: <b>${cage}</b> &nbsp;|&nbsp; Inspector: <b>${inspector}</b> &nbsp;|&nbsp; Type: <b>${type}</b> &nbsp;|&nbsp; Date: <b>${now}</b></div>
+    <div class="score-box"><div class="score-big">${score}</div><div style="font-size:16px;margin-top:4px">${rating}</div></div>
+    <h2>Checklist Results</h2>
+    ${sections.map(s => `
+      <h2 style="font-size:13px;color:#555">${s.icon} ${s.name}</h2>
+      ${s.items.map(item => {
+        const r = ratings[item.id];
+        const cls = r ? (r.rating==='good'?'good':r.rating==='fair'?'fair':r.rating==='na'?'':' poor') : '';
+        const label = r ? (r.rating==='good'?'✓ Good':r.rating==='fair'?'~ Fair':r.rating==='poor'?'✕ Poor':'— N/A') : 'Not rated';
+        const note = notes[item.id] ? ` <span style="color:#666;font-style:italic">— ${notes[item.id]}</span>` : '';
+        return `<div class="row"><span>${item.label}${item.critical?' <b style="color:#cf222e">[CRITICAL]</b>':''}</span><span class="${cls}">${label}${note}</span></div>`;
+      }).join('')}
+    `).join('')}
+    <br><button onclick="window.print()" style="padding:10px 20px;background:#2da44e;color:white;border:none;border-radius:6px;cursor:pointer;font-size:14px">🖨 Print</button>
+    </body></html>
+  `);
+  win.document.close();
+}
+
+function resetForm() {
+  if (!confirm('Reset all ratings for this inspection?')) return;
+  Object.keys(ratings).forEach(k => delete ratings[k]);
+  Object.keys(notes).forEach(k => delete notes[k]);
+  buildChecklist();
+  updateScore();
+  document.getElementById('alerts-panel').classList.remove('visible');
+  document.getElementById('alert-num').textContent = '0';
+}
+
+// Init
+buildChecklist();
+renderHistory();
+</script>
+</body>
+</html>
